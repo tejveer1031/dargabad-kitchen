@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dargabad House · Warm ivory</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#f5f2ec;color:#2a251e;font:15px system-ui}
+header,footer,nav{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:16px max(16px,3vw);gap:10px}
+header{border-bottom:1px solid #ded8ce}
+h1{font:normal clamp(19px,2.2vw,32px) Georgia,serif;margin:0}
+small{font-size:12px;letter-spacing:.08em;color:#73675b}
+main{min-height:0;display:flex;justify-content:center;align-items:center;padding:14px 8px 0}
+#large{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
+body.zoom main{display:block;overflow:auto;padding:0}
+body.zoom #large{width:auto;height:auto;cursor:zoom-out;margin:auto}
+button{background:none;cursor:pointer;color:inherit;border:0;padding:4px;border-radius:4px;line-height:0}
+button:hover,button:focus-visible{background:#dfd9cd}
+button.active{outline:2px solid #826845;outline-offset:1px}
+nav{gap:9px}nav img{width:clamp(36px,11vw,82px);height:clamp(32px,8vw,56px);object-fit:cover;border-radius:2px}
+#name{font-size:16px;font-weight:500}#pos{display:block;margin-bottom:3px}
+footer>div:first-child{min-width:175px}
+a{color:#59482e;text-underline-offset:4px}
+@media(max-width:700px){header small{display:none}footer>a{position:absolute;right:16px;top:17px;font-size:13px}h1{font-size:17px}footer{flex-direction:column;padding:10px}footer>div:first-child{text-align:center}#pos{display:inline;margin-right:8px}nav{gap:6px}nav img{max-width:14vw;height:10vw}} @media(max-height:520px){header{padding-block:5px}h1{font-size:17px}footer{padding-block:5px;flex-direction:row}nav img{width:44px;height:32px}main{padding-top:3px}footer>a{top:6px}#name{font-size:12px}footer>div:first-child{min-width:0}}
+</style>
+<header><h1>Dargabad &nbsp;·&nbsp; Warm ivory</h1><small>GROUND FLOOR &nbsp; / &nbsp; 1200 × 2400 MM</small></header>
+<main><img id="large" alt="" title="Click for full resolution"></main>
+<footer><div aria-live="polite"><small id="pos"></small><span id="name"></span></div><nav aria-label="Views"></nav><a download id="photo">Save photo</a></footer>
+<script>
+const photos=[["hall","hall","Stair garden & lobby"]]
+const large=document.querySelector('#large'), nav=document.querySelector('nav')
+let curr=0
+function view(i){
+ curr=(i+photos.length)%photos.length
+ const [,name,title]=photos[curr]
+ large.src=document.querySelector('#photo').href='photos/'+name+'.jpg'
+ large.alt=title
+ document.querySelector('#name').textContent=title
+ document.querySelector('#pos').textContent=String(curr+1).padStart(2,'0')+' / '+String(photos.length).padStart(2,'0')
+ document.body.classList.remove('zoom')
+ Array.from(nav.children).forEach((b,j)=>{b.classList.toggle('active',j===curr);b.setAttribute('aria-pressed',String(j===curr))})
+}
+photos.forEach(([,name,title],i)=>{
+ const b=document.createElement('button'), img=new Image()
+ b.title=img.alt=title;img.src='photos/'+name+'.jpg'
+ b.append(img);nav.append(b);b.onclick=()=>view(i)
+})
+large.onclick=e=>{
+ const x=e.offsetX/large.clientWidth,y=e.offsetY/large.clientHeight
+ if(document.body.classList.toggle('zoom')){
+  const main=large.parentNode;main.scrollLeft=x*large.width-main.clientWidth/2;main.scrollTop=y*large.height-main.clientHeight/2
+ }
+}
+document.onkeydown=e=>{if(e.key==='ArrowRight')view(curr+1);if(e.key==='ArrowLeft')view(curr-1);if(e.key==='Escape')document.body.classList.remove('zoom')}
+let start=null
+large.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true})
+large.addEventListener('touchend',e=>{
+ if(!start||document.body.classList.contains('zoom'))return
+ const end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY
+ if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)view(curr+(dx<0?1:-1))
+ start=null
+},{passive:true})
+view(0)
+</script></html>
