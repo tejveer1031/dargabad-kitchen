@@ -28,12 +28,14 @@ a{color:#59482e;text-underline-offset:4px}
 <main><img id="large" alt="" title="Click for full resolution"></main>
 <footer><div aria-live="polite"><small id="pos"></small><span id="name"></span></div><nav aria-label="Views"></nav><a download id="photo">Save photo</a></footer>
 <script>
-const photos=[["hall","hall","Stair garden & lobby"]]
+const photos=[["hall","hall","Stair garden & lobby"],["kitchen","kitchen","Kitchen"],["front","front","Living room"],["sofa","sofa","Coffee tables"],["aerial","aerial","Rug from above"]]
 const large=document.querySelector('#large'), nav=document.querySelector('nav')
 let curr=0
-function view(i){
+function view(i,link=true){
  curr=(i+photos.length)%photos.length
- const [,name,title]=photos[curr]
+ const [key,name,title]=photos[curr]
+ if(link && location.hash!=='#'+key)history.replaceState(null,'','#'+key)
+ document.title=title+' · Dargabad House'
  large.src=document.querySelector('#photo').href='photos/'+name+'.jpg'
  large.alt=title
  document.querySelector('#name').textContent=title
@@ -61,5 +63,10 @@ large.addEventListener('touchend',e=>{
  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)view(curr+(dx<0?1:-1))
  start=null
 },{passive:true})
-view(0)
+function openLink(){
+ const target=photos.findIndex(p=>'#'+p[0]===location.hash)
+ view(target<0?0:target,false)
+}
+window.addEventListener('hashchange',openLink)
+openLink()
 </script></html>
